@@ -115,7 +115,7 @@ before wiring up the first feature that calls a backend.
 | Texts come from a static `messages` map, without an i18n library | `messages[locale]` is typed, zero-overhead and SSR-safe; the URL already names the locale |
 | Cookie + navigator browser language detection | Cookie persists user preference; navigator provides a sensible first-visit default |
 | Inline `<head>` script reads `app-theme-mode` | Runs before first paint — prevents theme flash without server involvement |
-| `app_locale` / `app-theme-mode` storage keys | Generic names avoid collisions when projects share a domain |
+| `app-locale` / `app-theme-mode` storage keys | Generic names avoid collisions when projects share a domain |
 | `ink`/`paper`/`surface` colors resolve from CSS variables (`src/index.css`) | A single `.theme-dark` class swaps every consumer's colors at once — no per-component `dark:` classes, `!important`, or `[class*="..."]` overrides |
 | Language switcher is a custom menu (`LocaleMenu`), not a native `<select>` | A native `<select>` opens the system picker on phones, which ignores the site theme; the menu closes on Escape and on a press outside |
 | Legal routes (`/terms`, `/privacy`) are `React.lazy`-loaded | Keeps `react-markdown`/`remark-gfm`/`rehype-sanitize` out of the initial route graph |

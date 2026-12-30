@@ -8,7 +8,7 @@ afterEach(() => {
 
 beforeEach(() => {
   window.history.pushState({}, "", "/zh/");
-  document.cookie = "app_locale=en-US; path=/";
+  document.cookie = "app-locale=en-US; path=/";
 });
 
 describe("MainApp locale routing", () => {
@@ -16,7 +16,7 @@ describe("MainApp locale routing", () => {
     render(<MainApp />);
 
     await waitFor(() => {
-      expect(document.cookie).toContain("app_locale=zh-Hans");
+      expect(document.cookie).toContain("app-locale=zh-Hans");
       expect(document.documentElement.lang).toBe("zh-Hans");
     });
   });
