@@ -13,7 +13,7 @@
 | UI | React 19 + TypeScript |
 | 构建 | Vite 7 |
 | 样式 | Tailwind CSS 3（自定义 `ink/paper/surface/jade` 调色板，靠 CSS 变量驱动深色模式） |
-| 国际化 | i18next + react-i18next + 静态 `messages` 映射表 |
+| 国际化 | 静态 `messages` 映射表 |
 | 路由 | react-router-dom 7（带语言前缀的 URL，如 `/en/...`、`/zh/...`） |
 | 测试 | Vitest + @testing-library/react + happy-dom |
 | 主屏幕 | Web App Manifest（默认不带 Service Worker） |
@@ -27,17 +27,15 @@ src/
 ├── core/                     # 共享基础设施 —— 不耦合任何业务逻辑
 │   ├── components/
 │   │   ├── layout/           # Header、Footer、RootLayout、ErrorBoundary
-│   │   ├── ui/               # LoadingSpinner、PageBackground、ContentCard、Markdown
+│   │   ├── ui/               # LoadingSpinner、PageBackground、ContentCard
 │   │   └── legal/             # LegalPage 组件 + 占位用的 markdown 文件
-│   ├── context/               # ThemeContext（深色模式）
-│   ├── hooks/                 # useTheme（用 localStorage 持久化）
-│   ├── i18n/                  # MessageSchema、en-US 和 zh-Hans 翻译文案、i18next 初始化
+│   ├── i18n/                  # MessageSchema、en-US 和 zh-Hans 翻译文案
 │   ├── lib/                   # locale.ts、locale-registry.ts、date.ts
 │   └── types/                 # Locale、OutputLocale
 ├── features/                  # 在这里添加你自己的业务功能组件
 ├── pages/                     # 薄薄一层的路由包装组件
 │   ├── HomePage.tsx           # 替换成你自己的内容
-│   ├── LegalPageWrapper.tsx   # 把 ThemeContext 接入 LegalPage
+│   ├── LegalPageWrapper.tsx   # 把主题接入 LegalPage
 │   └── NotFoundPage.tsx       # 404 兜底页
 ├── router.tsx                 # 路由定义
 ├── main.tsx                   # SPA 入口
@@ -64,7 +62,7 @@ npm run preview      # 本地预览生产构建产物
    "ja-JP": { urlPrefix: "ja", bcpPrefix: "ja", label: "日本語" }
    ```
 2. 新建 `src/core/i18n/ja-jp.ts`，实现 `MessageSchema`
-3. 在 `src/core/i18n/index.ts` 里注册：加入 `messages`、`resources`，并确认 `LOCALE_LIST` 能识别到它
+3. 在 `src/core/i18n/index.ts` 里注册：加入 `messages`
 
 ### 新增一个功能模块
 
@@ -111,13 +109,14 @@ API 地址（或者通过你的 CI/托管平台的环境变量配置按部署环
 |---|---|
 | `core → features → pages` 单向依赖 | 强制分层；`core/` 可以原样搬进任何项目而不需要修改 |
 | 功能组件用 props 传入 `isDarkMode`/`locale` | 在微前端 shell 场景下不依赖宿主 context，保持可移植性 |
-| 静态 `messages` 映射表与 i18next 并存 | `messages[locale]` 零开销、对 SSR 安全；i18next 则提供运行时的 `useTranslation` hook |
+| 文字来自静态 `messages` 映射表，不使用 i18n 库 | `messages[locale]` 有类型检查、零开销、对 SSR 安全；URL 已经说明当前语言 |
 | Cookie + navigator 浏览器语言探测 | Cookie 保存用户的语言偏好；navigator 为首次访问提供合理的默认值 |
 | `<head>` 内联脚本读取 `app-theme-mode` | 在首次绘制之前执行——不需要服务端参与就能避免主题闪烁 |
 | `app_locale` / `app-theme-mode` 存储键名 | 用通用命名，避免多个项目共用同一域名时发生冲突 |
 | `ink`/`paper`/`surface` 颜色通过 CSS 变量解析（`src/index.css`） | 只需切换一个 `.theme-dark` class 就能一次性换掉所有消费方的颜色——不需要给每个组件单独写 `dark:` class、`!important` 或 `[class*="..."]` 之类的覆盖 |
-| 语言切换用原生 `<select>`，不用自定义弹出菜单 | 浏览器自带键盘和读屏软件支持，不需要额外代码 |
-| `/terms`、`/privacy` 这两条法律声明路由用 `React.lazy` 懒加载 | 让 `react-markdown`/`remark-gfm`/`rehype-sanitize`（即 `vendor-markdown` 分包）不出现在首屏路由图里 |
+| 语言切换用自定义菜单（`LocaleMenu`），不用原生 `<select>` | 原生 `<select>` 在手机上会打开系统选择器，不跟随网站主题；自定义菜单可以按 Escape 或点击外部关闭 |
+| `/terms`、`/privacy` 这两条法律声明路由用 `React.lazy` 懒加载 | 让 `react-markdown`/`remark-gfm`/`rehype-sanitize` 不出现在首屏路由图里 |
+| `Markdown`、语言规则和深色模式来自 [`common-library-react`](https://github.com/phcp-tech/common-library-react)，按 Git 标签安装 | 所有网站使用同一份实现；在那里修复后，项目更新标签即可获得 |
 | `VITE_API_BASE_URL` 已定义但 `core`/`pages` 都不读取它 | 留给你自己在 `features/` 下添加的数据请求层用；不替你预设任何 HTTP 客户端/请求库的立场（见上面的定制指南） |
 
 ## 运行测试
@@ -129,7 +128,7 @@ npm run test:watch                # 监听模式
 # 单独运行某个测试套件：
 npx vitest run src/core/lib/__tests__/
 npx vitest run src/core/i18n/__tests__/
-npx vitest run src/core/hooks/__tests__/
+npx vitest run src/core/components/
 ```
 ## llms.txt
 
@@ -158,5 +157,3 @@ npm run lint             # ESLint flat-config 检查
 npm run test:coverage    # Vitest V8 覆盖率报告（阈值在 vitest.config.ts 里配置）
 npm run check            # lint + coverage + 生产构建
 ```
-
-`.github/workflows/ci.yml` 会在每次 push 和针对 `main` 的 pull request 上跑同样的 `check` 步骤（`npm ci`、`lint`、`test:coverage`、`build:prod`）。

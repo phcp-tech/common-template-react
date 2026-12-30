@@ -13,7 +13,7 @@ A production-ready React frontend template with multi-locale support (zh-Hans / 
 | UI | React 19 + TypeScript |
 | Build | Vite 7 |
 | Styling | Tailwind CSS 3 (custom `ink/paper/surface/jade` palette, CSS-variable-backed for dark mode) |
-| i18n | i18next + react-i18next + static `messages` map |
+| i18n | static `messages` map |
 | Routing | react-router-dom 7 (locale-prefixed URLs `/en/...`, `/zh/...`) |
 | Testing | Vitest + @testing-library/react + happy-dom |
 | Home screen | Web App Manifest (no service worker by default) |
@@ -27,17 +27,15 @@ src/
 ├── core/                     # Shared infrastructure — zero business coupling
 │   ├── components/
 │   │   ├── layout/           # Header, Footer, RootLayout, ErrorBoundary
-│   │   ├── ui/               # LoadingSpinner, PageBackground, ContentCard, Markdown
+│   │   ├── ui/               # LoadingSpinner, PageBackground, ContentCard
 │   │   └── legal/            # LegalPage component + placeholder markdown files
-│   ├── context/              # ThemeContext (dark mode)
-│   ├── hooks/                # useTheme (localStorage persistence)
-│   ├── i18n/                 # MessageSchema, en-US and zh-Hans translations, i18next init
+│   ├── i18n/                 # MessageSchema, en-US and zh-Hans translations
 │   ├── lib/                  # locale.ts, locale-registry.ts, date.ts
 │   └── types/                # Locale, OutputLocale
 ├── features/                 # Add your feature components here
 ├── pages/                    # Thin route wrappers
 │   ├── HomePage.tsx          # Replace with your own content
-│   ├── LegalPageWrapper.tsx  # Connects ThemeContext to LegalPage
+│   ├── LegalPageWrapper.tsx  # Connects the theme to LegalPage
 │   └── NotFoundPage.tsx      # 404 fallback
 ├── router.tsx                # Route definitions
 ├── main.tsx                  # SPA entry point
@@ -64,7 +62,7 @@ npm run preview      # Preview production build locally
    "ja-JP": { urlPrefix: "ja", bcpPrefix: "ja", label: "日本語" }
    ```
 2. Create `src/core/i18n/ja-jp.ts` implementing `MessageSchema`
-3. Register in `src/core/i18n/index.ts`: add to `messages`, `resources`, and ensure `LOCALE_LIST` picks it up
+3. Register in `src/core/i18n/index.ts`: add to `messages`
 
 ### Add a feature
 
@@ -114,13 +112,14 @@ before wiring up the first feature that calls a backend.
 |---|---|
 | `core → features → pages` one-way dependency | Enforced layering; `core/` can be dropped into any project without modification |
 | Feature components use props for `isDarkMode`/`locale` | Portability across micro-frontend shells without host context |
-| Static `messages` map alongside i18next | `messages[locale]` is zero-overhead and SSR-safe; i18next enables runtime `useTranslation` hooks |
+| Texts come from a static `messages` map, without an i18n library | `messages[locale]` is typed, zero-overhead and SSR-safe; the URL already names the locale |
 | Cookie + navigator browser language detection | Cookie persists user preference; navigator provides a sensible first-visit default |
 | Inline `<head>` script reads `app-theme-mode` | Runs before first paint — prevents theme flash without server involvement |
 | `app_locale` / `app-theme-mode` storage keys | Generic names avoid collisions when projects share a domain |
 | `ink`/`paper`/`surface` colors resolve from CSS variables (`src/index.css`) | A single `.theme-dark` class swaps every consumer's colors at once — no per-component `dark:` classes, `!important`, or `[class*="..."]` overrides |
-| Language switcher is a native `<select>`, not a custom popup | Keyboard and screen-reader support come from the browser, with no extra code |
-| Legal routes (`/terms`, `/privacy`) are `React.lazy`-loaded | Keeps `react-markdown`/`remark-gfm`/`rehype-sanitize` (the `vendor-markdown` chunk) out of the initial route graph |
+| Language switcher is a custom menu (`LocaleMenu`), not a native `<select>` | A native `<select>` opens the system picker on phones, which ignores the site theme; the menu closes on Escape and on a press outside |
+| Legal routes (`/terms`, `/privacy`) are `React.lazy`-loaded | Keeps `react-markdown`/`remark-gfm`/`rehype-sanitize` out of the initial route graph |
+| `Markdown`, the locale rules and the dark mode come from [`common-library-react`](https://github.com/phcp-tech/common-library-react), installed by Git tag | One implementation for all sites; a fix there reaches every project that updates the tag |
 | `VITE_API_BASE_URL` is defined but unread by `core`/`pages` | Reserved for your project's own data-fetching layer under `features/`; no HTTP client/query library is opinionated for you (see Customisation Guide) |
 
 ## Running Tests
@@ -132,7 +131,7 @@ npm run test:watch                # Watch mode
 # Run individual test suites:
 npx vitest run src/core/lib/__tests__/
 npx vitest run src/core/i18n/__tests__/
-npx vitest run src/core/hooks/__tests__/
+npx vitest run src/core/components/
 ```
 ## llms.txt
 
@@ -161,5 +160,3 @@ npm run lint             # ESLint flat-config checks
 npm run test:coverage    # Vitest V8 coverage report (enforces thresholds in vitest.config.ts)
 npm run check            # lint + coverage + production build
 ```
-
-`.github/workflows/ci.yml` runs the same `check` steps (`npm ci`, `lint`, `test:coverage`, `build:prod`) on every push and pull request against `main`.

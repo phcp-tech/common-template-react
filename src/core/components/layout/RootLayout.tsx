@@ -5,8 +5,7 @@
  */
 import React from "react";
 import { useLocation } from "react-router-dom";
-import { ThemeContext } from "../../context/ThemeContext";
-import { useTheme } from "../../hooks/useTheme";
+import { ThemeContext, useTheme } from "common-library-react/theme";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { messages, FALLBACK_LOCALE } from "../../i18n";
@@ -18,8 +17,13 @@ interface RootLayoutProps {
 }
 
 export function RootLayout({ children, resolvedLocale }: RootLayoutProps) {
-  const { isDarkMode, setIsDarkMode } = useTheme();
+  const theme = useTheme();
   const location = useLocation();
+
+  // Keep <html lang> in step with the active locale for screen readers and search engines.
+  React.useEffect(() => {
+    document.documentElement.lang = resolvedLocale;
+  }, [resolvedLocale]);
 
   const isLegalPath =
     location.pathname.includes("/terms") || location.pathname.includes("/privacy");
@@ -28,12 +32,12 @@ export function RootLayout({ children, resolvedLocale }: RootLayoutProps) {
   const t = messages[resolvedLocale] || messages[FALLBACK_LOCALE];
 
   return (
-    <ThemeContext.Provider value={{ isDarkMode, setIsDarkMode }}>
+    <ThemeContext.Provider value={theme}>
       <div className="relative min-h-screen bg-paper text-ink">
         <Header
           activeLocale={resolvedLocale}
-          isDarkMode={isDarkMode}
-          setIsDarkMode={setIsDarkMode}
+          isDarkMode={theme.isDarkMode}
+          setIsDarkMode={theme.setIsDarkMode}
           currentPage={currentPage}
         />
         {children}
