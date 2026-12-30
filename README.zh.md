@@ -112,7 +112,7 @@ API 地址（或者通过你的 CI/托管平台的环境变量配置按部署环
 | 文字来自静态 `messages` 映射表，不使用 i18n 库 | `messages[locale]` 有类型检查、零开销、对 SSR 安全；URL 已经说明当前语言 |
 | Cookie + navigator 浏览器语言探测 | Cookie 保存用户的语言偏好；navigator 为首次访问提供合理的默认值 |
 | `<head>` 内联脚本读取 `app-theme-mode` | 在首次绘制之前执行——不需要服务端参与就能避免主题闪烁 |
-| `app_locale` / `app-theme-mode` 存储键名 | 用通用命名，避免多个项目共用同一域名时发生冲突 |
+| `app-locale` / `app-theme-mode` 存储键名 | 用通用命名，避免多个项目共用同一域名时发生冲突 |
 | `ink`/`paper`/`surface` 颜色通过 CSS 变量解析（`src/index.css`） | 只需切换一个 `.theme-dark` class 就能一次性换掉所有消费方的颜色——不需要给每个组件单独写 `dark:` class、`!important` 或 `[class*="..."]` 之类的覆盖 |
 | 语言切换用自定义菜单（`LocaleMenu`），不用原生 `<select>` | 原生 `<select>` 在手机上会打开系统选择器，不跟随网站主题；自定义菜单可以按 Escape 或点击外部关闭 |
 | `/terms`、`/privacy` 这两条法律声明路由用 `React.lazy` 懒加载 | 让 `react-markdown`/`remark-gfm`/`rehype-sanitize` 不出现在首屏路由图里 |

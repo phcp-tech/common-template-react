@@ -10,10 +10,10 @@ describe("locale settings", () => {
     expect(toSupportedLocale("fr")).toBe("en-US");
   });
 
-  it("remembers the locale in the app_locale cookie", () => {
+  it("remembers the locale in the app-locale cookie", () => {
     setLocaleCookie("zh-Hans");
 
-    expect(document.cookie).toContain("app_locale=zh-Hans");
+    expect(document.cookie).toContain("app-locale=zh-Hans");
     expect(getInitialLocale()).toBe("zh-Hans");
   });
 });
