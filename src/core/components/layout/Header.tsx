@@ -6,8 +6,8 @@
  * - Logo + site title (links to locale root).
  * - Primary nav link (Home) with active-page highlighting.
  * - Dark-mode toggle button (Sun/Moon via CSS class swap).
- * - Locale switcher dropdown (persists cookie, calls i18n.changeLanguage,
- *   SPA-navigates to equivalent path in new locale).
+ * - Locale switcher dropdown (opens the same page in the new locale; the
+ *   router then stores the choice in the cookie).
  *
  * Locale dropdown closes on outside-click (document listener + ref) and Escape.
  * Constraint: must NOT import from features/ or pages/.
@@ -15,8 +15,7 @@
 import { useLocation, useNavigate, Link } from "react-router-dom";
 import { Sun, Moon } from "lucide-react";
 import { messages } from "../../i18n";
-import { getLocaleHref } from "../../lib/locale";
-import { LOCALE_REGISTRY } from "../../lib/locale-registry";
+import { getLocaleHref, switchLocalePath } from "../../lib/locale";
 import type { Locale } from "../../types/locale";
 import { LocaleMenu } from "../ui/LocaleMenu";
 
@@ -34,11 +33,7 @@ export function Header({ activeLocale, isDarkMode, setIsDarkMode, currentPage }:
 
   const handleLocaleChange = (nextLocale: Locale) => {
     if (nextLocale === activeLocale) return;
-
-    const oldPrefix = `/${LOCALE_REGISTRY[activeLocale].urlPrefix}`;
-    const newPrefix = `/${LOCALE_REGISTRY[nextLocale].urlPrefix}`;
-    const suffix = location.pathname.startsWith(oldPrefix) ? location.pathname.slice(oldPrefix.length) : "/";
-    navigate(`${newPrefix}${suffix}${location.search}${location.hash}`);
+    navigate(`${switchLocalePath(location.pathname, nextLocale)}${location.search}${location.hash}`);
   };
 
   const themeTip = isDarkMode ? t.header.themeMode.light : t.header.themeMode.dark;

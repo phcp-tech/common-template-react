@@ -9,7 +9,7 @@
  * The variant prop is supplied statically by the router ("terms" | "privacy"),
  * so this single component serves both legal document routes without branching.
  */
-import { useThemeContext } from "../core/context/ThemeContext";
+import { useThemeContext } from "common-library-react/theme";
 import { LegalPage } from "../core/components/legal/LegalPage";
 
 /**

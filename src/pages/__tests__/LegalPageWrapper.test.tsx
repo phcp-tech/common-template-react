@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { ThemeContext } from "../../core/context/ThemeContext";
+import { ThemeContext } from "common-library-react/theme";
 import { LegalPageWrapper } from "../LegalPageWrapper";
 
 function renderAt(path: string, variant: "terms" | "privacy") {

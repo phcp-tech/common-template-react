@@ -19,7 +19,7 @@ import { Link, useParams } from "react-router-dom";
 import { messages, FALLBACK_LOCALE, toSupportedLocale } from "../../i18n";
 import { getLocaleHref } from "../../lib/locale";
 import type { Locale } from "../../types/locale";
-import { Markdown } from "../ui/Markdown";
+import { Markdown } from "common-library-react/markdown";
 import { PageBackground } from "../ui/PageBackground";
 
 // Vite `?raw` imports: the Markdown files are inlined as plain strings at

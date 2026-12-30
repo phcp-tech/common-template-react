@@ -1,23 +1,35 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { cleanup, render, waitFor } from "@testing-library/react";
-import i18n from "./core/i18n";
 import { MainApp } from "./router";
 
 afterEach(() => {
   cleanup();
 });
 
-beforeEach(async () => {
+beforeEach(() => {
   window.history.pushState({}, "", "/zh/");
-  await i18n.changeLanguage("en-US");
+  document.cookie = "app_locale=en-US; path=/";
 });
 
 describe("MainApp locale routing", () => {
-  it("synchronises i18next with a directly opened locale route", async () => {
+  it("remembers the locale of a directly opened route and sets <html lang>", async () => {
     render(<MainApp />);
 
     await waitFor(() => {
-      expect(i18n.language).toBe("zh-Hans");
+      expect(document.cookie).toContain("app_locale=zh-Hans");
+      expect(document.documentElement.lang).toBe("zh-Hans");
+    });
+  });
+
+  it.each([
+    ["/", /^\/(en|zh)\/?$/],
+    ["/fr/terms?a=1", /^\/(en|zh)\/terms$/],
+  ])("redirects %s to a supported locale", async (path, target) => {
+    window.history.pushState({}, "", path);
+    render(<MainApp />);
+
+    await waitFor(() => {
+      expect(window.location.pathname).toMatch(target);
     });
   });
 

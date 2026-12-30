@@ -15,7 +15,7 @@
  *
  * Constraint: must NOT import from features/ or pages/.
  */
-import { Markdown } from "./Markdown";
+import { Markdown } from "common-library-react/markdown";
 import { messages } from "../../i18n";
 import type { Locale } from "../../types/locale";
 

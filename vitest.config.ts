@@ -3,6 +3,8 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  // A single React also when common-library-react is linked from a local checkout (see vite.config.ts).
+  resolve: { dedupe: ["react", "react-dom", "react-router-dom"] },
   test: {
     // happy-dom provides browser APIs (document, window, navigator) without
     // a real browser. We use it in place of jsdom because jsdom@29 ships
@@ -18,15 +20,15 @@ export default defineConfig({
     // Inlining it through Vite's ESM transform pipeline resolves the conflict.
     server: {
       deps: {
-        inline: ["@exodus/bytes"],
+        // common-library-react ships TypeScript sources, which Node cannot import itself.
+        inline: ["@exodus/bytes", "common-library-react"],
       },
     },
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
-      // Set slightly below the measured baseline (not an aspirational target)
-      // so CI catches regressions without starting red on day one. Header,
-      // Footer, and ErrorBoundary still have real coverage gaps to close.
+      // Set below the measured baseline (not an aspirational target), so a new
+      // project has room for its first features before the check fails.
       thresholds: {
         statements: 78,
         branches: 55,

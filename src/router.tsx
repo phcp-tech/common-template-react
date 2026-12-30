@@ -22,7 +22,6 @@ import {
   Navigate,
   Outlet,
 } from "react-router-dom";
-import i18n from "./core/i18n";
 import { ErrorBoundary } from "./core/components/layout/ErrorBoundary";
 import { RootLayout } from "./core/components/layout/RootLayout";
 import { LoadingSpinner } from "./core/components/ui/LoadingSpinner";
@@ -30,17 +29,16 @@ import {
   getInitialLocale,
   setLocaleCookie,
   getLocaleHref,
+  isLocalePrefix,
+  switchLocalePath,
   toSupportedLocale,
   FALLBACK_LOCALE,
 } from "./core/lib/locale";
-import { LOCALE_REGISTRY, LOCALE_LIST } from "./core/lib/locale-registry";
 import { HomePage } from "./pages/HomePage";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import type { Locale } from "./core/types/locale";
 
-// Legal pages pull in react-markdown/remark-gfm/rehype-sanitize (the
-// "vendor-markdown" chunk in vite.config.ts). Lazy-loading keeps that chunk
-// out of the initial route graph so the home route doesn't pay for it.
+// Legal pages pull in react-markdown/remark-gfm/rehype-sanitize. Lazy-loading keeps
+// them out of the initial route graph so the home route doesn't pay for them.
 const LegalPageWrapper = React.lazy(() =>
   import("./pages/LegalPageWrapper").then((module) => ({ default: module.LegalPageWrapper }))
 );
@@ -50,32 +48,21 @@ function RedirectToLocale() {
   return <Navigate to={getLocaleHref(initialLocale)} replace />;
 }
 
-function localeToPrefix(locale: Locale): string {
-  return LOCALE_REGISTRY[locale].urlPrefix;
-}
-
 function LocaleRoute() {
   const { locale } = useParams<{ locale: string }>();
   const location = useLocation();
 
-  const actualLocale = locale || "";
-  const supportedLocale = toSupportedLocale(actualLocale);
-  const supportedPrefix = localeToPrefix(supportedLocale);
-  const actualPrefix = actualLocale.toLowerCase();
-
-  const shouldRedirect = !LOCALE_LIST.some(
-    (k) => LOCALE_REGISTRY[k].urlPrefix === actualPrefix
-  );
+  const supportedLocale = toSupportedLocale(locale);
+  const shouldRedirect = !isLocalePrefix(locale);
 
   React.useEffect(() => {
     if (shouldRedirect) return;
 
     setLocaleCookie(supportedLocale);
-    void i18n.changeLanguage(supportedLocale);
   }, [shouldRedirect, supportedLocale]);
 
   if (shouldRedirect) {
-    const newPath = location.pathname.replace(/^\/[^/]+/, `/${supportedPrefix}`);
+    const newPath = switchLocalePath(location.pathname, supportedLocale);
     return <Navigate to={`${newPath}${location.search}${location.hash}`} replace />;
   }
 

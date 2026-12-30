@@ -9,7 +9,8 @@
  */
 
 /**
- * Central registry mapping each locale key to its metadata.
+ * Central registry mapping each locale key to its metadata. More-specific prefixes (e.g. "zh-TW")
+ * must come before shorter ones ("zh"): the first match wins.
  *
  * - `urlPrefix` — short segment used in URL paths (/zh/..., /en/...).
  * - `bcpPrefix` — BCP-47 prefix for browser-language matching (navigator.language).
@@ -37,14 +38,6 @@ export type Locale = keyof typeof LOCALE_REGISTRY;
 
 /** Short URL prefix union — derived from registry urlPrefix values. */
 export type OutputLocale = (typeof LOCALE_REGISTRY)[Locale]["urlPrefix"];
-
-/**
- * Ordered list of all supported locale keys. Order matches LOCALE_REGISTRY entry
- * insertion order — more-specific prefixes (e.g. "zh-TW") must appear before
- * shorter ones (e.g. "zh-Hans") to prevent false-positive prefix matches in
- * getLocaleFromPath and toSupportedLocale. Cast required: Object.keys returns string[].
- */
-export const LOCALE_LIST = Object.keys(LOCALE_REGISTRY) as Locale[];
 
 /** The locale used when no user preference can be detected. Must be a key of LOCALE_REGISTRY. */
 export const FALLBACK_LOCALE: Locale = "en-US";
