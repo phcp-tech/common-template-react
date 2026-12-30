@@ -19,7 +19,7 @@ export const LOCALE_REGISTRY = {
   "en-US": {
     urlPrefix: "en",
     bcpPrefix: "en",
-    label: "English (US)",
+    label: "English",
   },
   "zh-Hans": {
     urlPrefix: "zh",

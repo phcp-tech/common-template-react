@@ -35,7 +35,7 @@ describe("messages map", () => {
 
 describe("localeLabels", () => {
   it("has English label for en-US", () => {
-    expect(localeLabels["en-US"]).toBe("English (US)");
+    expect(localeLabels["en-US"]).toBe("English");
   });
   it("has Chinese label for zh-Hans", () => {
     expect(localeLabels["zh-Hans"]).toBe("简体中文");
